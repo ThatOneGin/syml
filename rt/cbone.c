@@ -6,7 +6,6 @@
 struct {
   char *src, *obj;
 } files[] = {
-  FILE("startup"),
   FILE("err"),
   FILE("mem"),
   FILE("builtin")
