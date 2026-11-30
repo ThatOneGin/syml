@@ -623,6 +623,22 @@ let cs_emit_instances (cs: code_State): unit =
       X86.emit_insts cs.smod (cs_finish cs))) instances
 ;;
 
+let cs_emit_main (cs: code_State): unit =
+  let names = rs_function_get_name cs.ts.rs "main" in
+  let name = List.nth li 0 in
+  func_start cs "main";
+  code_namedlabel cs "main";
+  code_enter cs;
+  begin match names with
+  | Some li -> cs_call cs (Mem (cs_get_var cs name)) [||];
+  | None -> ()
+  end;
+  cs_move cs Bits64 (Reg (Mreg 0)) (Imm (0L, i64_t));
+  code_leave cs;
+  func_end cs "main";
+  X86.emit_insts cs.smod (cs_finish cs)
+;;
+
 let cs_emit_module (cs: code_State) (md: ast_mod): unit =
   smod_open_out cs.smod (md.mod_name ^ ".s");
   cs_code cs (Prop (Directive (File (md.mod_name ^ ".syml"))));
@@ -633,6 +649,7 @@ let cs_emit_module (cs: code_State) (md: ast_mod): unit =
       X86.emit_insts cs.smod (cs_finish cs))
   ) md.mod_body;
   cs_emit_instances cs;
+  cs_emit_main cs;
   X86.emit_constants cs.smod;
   X86.emit_globals cs.smod;
   smod_close_out cs.smod

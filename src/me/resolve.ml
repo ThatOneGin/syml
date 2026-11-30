@@ -32,6 +32,19 @@ let rs_function_push (rs: resolve_State) (s: string) (fsig: datatype) (a: dataty
   end
 ;;
 
+(*
+ * Warning: this function creates a new list with every call you do.
+ *
+ * It returns a list of all the names associated with symbol s.
+ * For example, if function `f` has signatures `f -> i32 -> nil` and `f -> str -> nil`
+ * it returns the real identifiers of these functions (_S1fFl and _S1fFs, respectively).
+ *)
+let rs_function_get_name (rs: resolve_State) (s: string): string list option =
+  match Hashtbl.find_all rs.functions s with
+  | [] -> None
+  | l -> Some (List.map (fun (n, _) -> n) l)
+;;
+
 let rs_function_get_opt
   (rs: resolve_State)
   (s: string)

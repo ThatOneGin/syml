@@ -266,6 +266,14 @@ let check_toplevel (ts: type_State) (f: toplevel): unit =
   | _ -> ()
 ;;
 
+let ts_check_main (ts: type_State): unit =
+  let main_names = rs_function_get_name ts.rs "main" in
+  match main_names with
+  | Some li when List.length li > 1 ->
+    type_error "multiple definitions of function 'main'"
+  | _ -> ()
+;;
+
 let ts_check_module (ts: type_State) (md: ast_mod): unit =
   rs_resolve_module ts.rs md;
   let instances = rs_get_instances ts.rs in
@@ -273,4 +281,5 @@ let ts_check_module (ts: type_State) (md: ast_mod): unit =
   Array.iter (fun (_, t) ->
     let _ts = ts_enter ts in
     check_toplevel _ts t) instances;
+  ts_check_main ts
 ;;

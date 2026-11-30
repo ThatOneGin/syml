@@ -9,6 +9,7 @@ open Dtypes
 type resolve_State
 
 val rs_new: unit -> resolve_State
+val rs_function_get_name: resolve_State -> string -> string list option
 val rs_function_get_opt: resolve_State -> string -> datatype list -> (string * datatype) option
 val rs_function_get: resolve_State -> string -> datatype list -> (string * datatype)
 val rs_typename_get_opt: resolve_State -> string -> datatype option
