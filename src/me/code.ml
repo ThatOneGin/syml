@@ -625,12 +625,13 @@ let cs_emit_instances (cs: code_State): unit =
 
 let cs_emit_main (cs: code_State): unit =
   let names = rs_function_get_name cs.ts.rs "main" in
-  let name = List.nth li 0 in
   func_start cs "main";
   code_namedlabel cs "main";
   code_enter cs;
   begin match names with
-  | Some li -> cs_call cs (Mem (cs_get_var cs name)) [||];
+  | Some li ->
+    let name = List.nth li 0 in
+    cs_call cs (Mem (cs_get_var cs name)) [||];
   | None -> ()
   end;
   cs_move cs Bits64 (Reg (Mreg 0)) (Imm (0L, i64_t));
