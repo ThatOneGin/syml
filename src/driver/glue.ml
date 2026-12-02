@@ -72,7 +72,8 @@ let create_toolchain (opts:Comp_state.t): tc =
 
 let run (opts:Comp_state.t) (inputs: string list): unit =
   let tc = create_toolchain opts in
-  run_process tc.tc_cc (tc.tc_cflags @ inputs);
   Comp_state.ifdo (not opts.keep_asm_files)
-    (fun _ -> run_process tc.tc_rm inputs)
+    (fun _ ->
+      run_process tc.tc_cc (tc.tc_cflags @ inputs);
+      run_process tc.tc_rm inputs)
 ;;
