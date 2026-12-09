@@ -248,6 +248,16 @@ and parse_suffixedexpr (ps: parser_State): Ast.expr =
         ty = t;
       };
       aux ()
+    | TK_colon ->
+      ps_next ps;
+      let self = !e in
+      let caller = parse_simpleexpr ps in
+      let arglist = parse_arglist ps in
+      e := Ast.Call {
+        caller = caller;
+        args = Array.append [|self|] arglist;
+      };
+      aux ()
     | _ -> ()
   in
   aux ();
