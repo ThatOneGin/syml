@@ -45,6 +45,7 @@ static void runtests(void)
     {"global", TESTNAME("global.syml")},
     {"if-cond", TESTNAME("if-cond.syml")},
     {"params", TESTNAME("params.syml")},
+    {"tinfo", TESTNAME("tinfo.syml")}
   };
   cbone_cmd cmd = {0};
   cmd_append(&cmd, "dune");

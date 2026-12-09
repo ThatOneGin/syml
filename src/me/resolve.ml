@@ -291,6 +291,7 @@ and rs_instanciate_template
     | Func f -> Func {
         f with
         name = mname;
+        blk = {body = clone_block f.blk};
       }
     | Globvar g -> Globvar {g with name = mname}
     | Extern e -> Extern {e with name = mname}

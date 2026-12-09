@@ -190,3 +190,37 @@ let compile_to_name (e: expr): string option =
   | Ident s -> Some s
   | _ -> None
 ;;
+
+let rec clone_block (b: block): stat array =
+  let rec clone_type (t: Dtypes.datatype) =
+    match t with
+    | Ptr t -> Dtypes.Ptr (clone_type t)
+    | Fptr f -> Dtypes.Fptr {ret = clone_type f.ret;
+                      args = List.map clone_type f.args;}
+    | Generic (t1, t2) -> Dtypes.Generic (clone_type t1, clone_type t2)
+    | Struct fields ->
+        Struct (List.map (fun (name, ty) -> (name, clone_type ty)) fields)
+    | _ -> t
+  in
+  let rec clone_exp (e: expr) =
+    match e with
+    | Binop (l, o, r) -> Binop (clone_exp l, o, clone_exp r)
+    | Call c -> Call {caller = clone_exp c.caller;
+                      args = Array.map clone_exp c.args;}
+    | Cast c -> Cast {c with e = clone_exp c.e;}
+    | Fieldaccess (e, f) -> Fieldaccess (clone_exp e, f)
+    | Typeinfo t -> Typeinfo {ty = clone_type t.ty}
+    | Templatearg t -> Templatearg {e = clone_exp t.e; ty = clone_type t.ty;}
+    | _ -> e
+  in
+  let clone_stat = function
+    | Var v -> Var {v with value = clone_exp v.value}
+    | Return e -> Return (clone_exp e)
+    | Asm asm -> Asm {asm with inputs = Array.map clone_exp asm.inputs}
+    | Voidcall vc -> Voidcall {func = clone_exp vc.func; args = Array.map clone_exp vc.args;}
+    | Block b -> Block {body = clone_block b}
+    | Ifstat i -> Ifstat {cond = clone_exp i.cond; blk = {body = clone_block i.blk}}
+    | While w -> While {cond = clone_exp w.cond; blk = {body = clone_block w.blk}}
+  in
+  Array.map clone_stat b.body
+;;

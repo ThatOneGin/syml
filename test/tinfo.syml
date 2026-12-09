@@ -1,0 +1,17 @@
+
+typedef Tinfo *{
+  s: i64,
+  a: i64,
+  n: str
+}
+
+template<T>
+def retval(x: T): T {
+  let z: Tinfo = typeinfo T
+  return x
+}
+
+def main() {
+  let x: i32 = retval<i32>(32)
+  let y: str = retval<str>("Hello, world!")
+}
